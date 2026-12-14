@@ -1,24 +1,14 @@
-import React from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router';
+import { isMobile } from 'react-device-detect';
 import Window from './components/window';
 import StarField from './components/starField';
 import { dict } from './dictionary';
-import { isMobile } from 'react-device-detect';
 
-export default class App extends React.Component {
+const App = () => (
+  <BrowserRouter>
+    <Window dict={dict} isMobile={isMobile} />
+    {isMobile ? null : <StarField />}
+  </BrowserRouter>
+);
 
-  componentDidMount () {
-
-  }
-  render () {
-
-    return (
-      <BrowserRouter >
-        <Window dict={dict} isMobile={isMobile}/>
-        {isMobile ? null : <StarField />}
-      </BrowserRouter>
-    );
-
-  }
-
-}
+export default App;

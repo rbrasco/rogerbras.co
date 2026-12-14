@@ -1,5 +1,5 @@
-@import './colors.scss';
-@import './components/index.scss';
+@use './colors' as *;
+@use './components';
 
 body {
   font-family: Consolas, 'Courier New', monospace;

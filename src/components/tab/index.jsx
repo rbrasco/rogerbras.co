@@ -1,10 +1,9 @@
-/* eslint-disable react/prop-types */
-import React from 'react';
-import { Link, useLocation, withRouter } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { paths } from '../../dictionary';
-import CloseIcon from '@material-ui/icons/Close';
-import MoreHorizIcon from '@material-ui/icons/MoreHoriz';
-import PriorityHighIcon from '@material-ui/icons/PriorityHigh';
+import CloseIcon from '@mui/icons-material/Close';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import PriorityHighIcon from '@mui/icons-material/PriorityHigh';
 
 import { isMobile } from 'react-device-detect';
 
@@ -34,136 +33,57 @@ const path = ({ dir, label }, isSB) => <div className={ !isSB ? 'path' : 'path m
   <div className="path_text">{label}</div>
 </div>;
 
-function rafAsync () {
-
-  return new Promise(resolve => {
-
-    requestAnimationFrame(resolve);
-
-  });
-
-}
-
-function checkSB (selector) {
-
-  if (document.getElementById(selector) === null) {
-
-    return rafAsync().then(() => checkSB(selector));
-
-  }
-
-  return Promise.resolve(
-    document.getElementById(selector).scrollWidth > document.getElementById(selector).clientWidth);
-
-}
-
-function checkRoL (selector) {
-
-  const element = document.getElementById(selector);
-
-  if (element === null) {
-
-    return rafAsync().then(() => checkRoL(selector));
-
-  }
-
-  return Promise.resolve(
-    element.scrollLeft / (element.scrollWidth - element.clientWidth));
-
-}
-
-function checkT (selector, isT, location) {
-
-  const element = document.getElementById(selector);
-
-  if (element === null) {
-
-    return rafAsync().then(() => checkT(selector, isT, location));
-
-  }
-
-  if (isT && location === 'teaching') {
-
-    element.scrollLeft = Math.round(element.scrollWidth - element.clientWidth);
-
-  }
-
-  return Promise.resolve(false);
-
-}
-
 const TabComponent = () => {
 
   const location = useLocation().pathname.replace('/', '');
-  const tabIndex = Object.keys(paths).map(key => key);
+  const tabIndex = Object.keys(paths);
   const tabInfo = Object.keys(paths).map(key => ({ ...paths[key], 'active': location === key }));
 
-  const [isSB, setSB] = React.useState(true);
-  const [isRoL, setRoL] = React.useState(0);
-  const [isT, setT] = React.useState(true);
+  // isSB: tab bar overflows horizontally; isRoL: scroll position ratio (0 = left, 1 = right)
+  const [isSB, setSB] = useState(true);
+  const [isRoL, setRoL] = useState(0);
+  const initialLocation = useRef(location);
 
-  checkRoL('tB').then((res) => {
+  useEffect(() => {
 
-    setRoL(res);
+    const element = document.getElementById('tB');
 
-  });
+    const measure = () => {
 
-  checkSB('tB').then((res) => {
+      const overflow = element.scrollWidth - element.clientWidth;
+      setSB(overflow > 0);
+      setRoL(overflow > 0 ? element.scrollLeft / overflow : 0);
 
-    setSB(res);
+    };
 
-  });
+    // Landing directly on the last tab: scroll the tab bar so it is visible
+    const tabKeys = Object.keys(paths);
+    if (initialLocation.current === tabKeys[tabKeys.length - 1]) {
 
-  checkT('tB', isT, location).then(res => {
-
-    setT(res);
-
-  });
-
-  React.useEffect(() => {
-
-    function handleResize () {
-
-      checkSB('tB').then(res => {
-
-        setSB(res);
-
-      });
+      element.scrollLeft = Math.round(element.scrollWidth - element.clientWidth);
 
     }
-    window.addEventListener('resize', handleResize);
 
-    function handleScroll () {
+    measure();
+    window.addEventListener('resize', measure);
+    element.addEventListener('scroll', measure);
 
-      checkRoL('tB').then(res => {
+    return () => {
 
-        setRoL(res);
+      window.removeEventListener('resize', measure);
+      element.removeEventListener('scroll', measure);
 
-      });
+    };
 
-    }
-    document.getElementById('tB').addEventListener('scroll', handleScroll);
-
-    /* function handleT () {
-
-      checkT('tB', isT, location).then(res => {
-
-        setT(res);
-
-      });
-
-    }
-    window.addEventListener('load', handleT);*/
-
-  });
+  }, []);
 
   return (
     <div className="tabComponent">
       {tabBar(tabInfo, isRoL, isSB)}
-      {location === '' ? null : path(tabInfo[tabIndex.indexOf(location)], isSB)}
+      {!tabIndex.includes(location) ? null : path(tabInfo[tabIndex.indexOf(location)], isSB)}
     </div>
   );
 
 };
 
-export default withRouter(TabComponent);
+export default TabComponent;

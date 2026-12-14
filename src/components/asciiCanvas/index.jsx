@@ -1,25 +1,26 @@
-import React from 'react';
-import Sketch from 'react-p5';
-import blockAscii from '../../images/block_ascii';
 import { isMobile } from 'react-device-detect';
+import P5Canvas from '../p5Canvas';
+import blockAscii from '../../images/block_ascii';
 
-const AsciiCanvas = () => {
+const height = isMobile ? 300 : 100;
+const width = isMobile ? 300 : 150;
+const fSize = isMobile ? 40 : 15;
+const timeToWait = 1000;
+const BG = '#2c2e3b';
+const FG = '#f1fa8c';
 
-  const height = isMobile ? 300 : 100;
-  const width = isMobile ? 300 : 150;
-  const fSize = isMobile ? 40 : 15;
+// Ping-pong frame order: 0,1,..,n-1,n-2,..,1
+const loop = Array(blockAscii.length * 2).fill(0)
+  .map((el, i) => i > blockAscii.length - 1 ? blockAscii.length * 2 - i - 1 : i);
+loop.splice(blockAscii.length * 2 - 1, 1);
+loop.splice(blockAscii.length, 1);
+
+const sketch = (p5) => {
+
   let j = 0;
-  const timeToWait = 1000;
   let initialTime = 0;
-  const BG = '#2c2e3b';
-  const FG = '#f1fa8c';
-  const loop = Array(blockAscii.length * 2).fill(0)
-    .map((el, i) => i > blockAscii.length - 1 ? blockAscii.length * 2 - i - 1 : i);
 
-  loop.splice(blockAscii.length * 2 - 1, 1);
-  loop.splice(blockAscii.length, 1);
-
-  const show = (p5) => {
+  const show = () => {
 
     for (let i = 0; i < blockAscii[j % 4].length; i++) {
 
@@ -30,7 +31,7 @@ const AsciiCanvas = () => {
 
   };
 
-  const update = (p5) => {
+  const update = () => {
 
     if (p5.millis() - initialTime > timeToWait) {
 
@@ -41,25 +42,25 @@ const AsciiCanvas = () => {
 
   };
 
-  const setup = (p5, canvasParentRef) => {
+  p5.setup = () => {
 
-    p5.createCanvas(width, height).parent(canvasParentRef);
+    p5.createCanvas(width, height);
 
   };
 
-  const draw = p5 => {
+  p5.draw = () => {
 
-    update(p5);
+    update();
     p5.background(BG);
     p5.fill(FG);
     p5.textSize(fSize);
     p5.textFont('monospace');
-    show(p5);
+    show();
 
   };
 
-  return (<Sketch setup={setup} draw={draw} className='asciiCanvas'/>);
-
 };
+
+const AsciiCanvas = () => <P5Canvas sketch={sketch} className="asciiCanvas" />;
 
 export default AsciiCanvas;

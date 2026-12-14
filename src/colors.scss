@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 $color-palette: (
         BG: #282A36,
         FG: #F8F8F2,
@@ -21,7 +23,7 @@ hover-trns: #42445085,
 @function color($keys) {
     $value: $color-palette;
     @each $key in $keys {
-    $value: map-get($value, $key);
+    $value: map.get($value, $key);
     }
     @return $value;
 }

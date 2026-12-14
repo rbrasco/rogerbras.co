@@ -1,8 +1,5 @@
-import React from 'react';
 import { isMobile, isFirefox } from 'react-device-detect';
-import { withRouter } from 'react-router-dom';
 
-let i = 1;
 const linkTag = (key, text, title = '') => <a href={key} target='_blank' rel="noopener noreferrer" className="llink" title={title}>{text}</a>; //  
 
 const line = ({ i, key, label, depth = 0, array = false }) => <div className="line" key={i}>
@@ -14,34 +11,35 @@ const line = ({ i, key, label, depth = 0, array = false }) => <div className="li
   {<div className={'label_text' + (isMobile ? ' lt_mobile':'') +(label.length > 7? ' long':'')}>{label.includes('.com/') || label.includes('.edu/')? linkTag('http://'+label, label):label}</div>}
 </div>;
 
-const printLinesDepth = (info, key, depth) =>
-  <div key={key + i}>
-    {line({ 'i': i++, 'key': key, 'label': '', 'depth': depth })}
+const printLinesDepth = (info, key, depth, c) =>
+  <div key={key + c.n}>
+    {line({ 'i': c.n++, 'key': key, 'label': '', 'depth': depth })}
     {Object.keys(info).map(subkey =>
-      line({ 'i': i++, 'key': info instanceof Array ? '' : subkey, 'label': info[subkey], 'depth': depth + 1, 'array': info instanceof Array }))}
+      line({ 'i': c.n++, 'key': info instanceof Array ? '' : subkey, 'label': info[subkey], 'depth': depth + 1, 'array': info instanceof Array }))}
   </div>;
 
-const printLines = (info, depth = 0) => Object.keys(info).map((key) =>
-  typeof info[key] === 'string' ?  line({ 'i': i++, 'key': key, 'label': info[key], 'depth': depth })
-    : <div key={key + i}>
-      {line({ 'i': i++, 'key': key, 'label': '' })}
+const printLines = (info, c, depth = 0) => Object.keys(info).map((key) =>
+  typeof info[key] === 'string' ?  line({ 'i': c.n++, 'key': key, 'label': info[key], 'depth': depth })
+    : <div key={key + c.n}>
+      {line({ 'i': c.n++, 'key': key, 'label': '' })}
       {Object.keys(info[key]).map(subkey => typeof info[key][subkey] === 'string'
-        ? line({ 'i': i++, 'key': info[key] instanceof Array ? '' : subkey, 'label': info[key][subkey], 'depth': depth + 1, 'array': info[key] instanceof Array })
-        : printLinesDepth(info[key][subkey], subkey, depth + 1))}
+        ? line({ 'i': c.n++, 'key': info[key] instanceof Array ? '' : subkey, 'label': info[key][subkey], 'depth': depth + 1, 'array': info[key] instanceof Array })
+        : printLinesDepth(info[key][subkey], subkey, depth + 1, c))}
     </div>,
 );
 
 const LinePrinter = ({ info }) => {
 
-  i = 1;
+  // Running line-number counter for this render
+  const c = { n: 1 };
 
   return (
     <div className={`page${isMobile ? ' pmobile' : isFirefox? ' pmoz' : ''}`}>
-      {printLines(info)}
-      {line({ 'i': i++, 'key': '', 'label': '' })}
+      {printLines(info, c)}
+      {line({ 'i': c.n++, 'key': '', 'label': '' })}
     </div>
   );
 
 };
 
-export default withRouter(LinePrinter);
+export default LinePrinter;

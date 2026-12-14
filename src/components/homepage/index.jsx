@@ -1,6 +1,4 @@
-import React from 'react';
 import AsciiCanvas from '../asciiCanvas';
-import { withRouter } from 'react-router-dom';
 import pdf from '../../files/Roger_Brasco_cv.pdf';
 
 const vscode = 'https://code.visualstudio.com/';
@@ -27,4 +25,4 @@ const Homepage = () =>
     </div>
   </div>;
 
-export default withRouter(Homepage);
+export default Homepage;

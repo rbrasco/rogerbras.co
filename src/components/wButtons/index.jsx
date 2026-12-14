@@ -1,7 +1,6 @@
-import React from 'react';
-import MinimizeIcon from '@material-ui/icons/Minimize';
-import MaximizeIcon from '@material-ui/icons/Maximize';
-import CloseIcon from '@material-ui/icons/Close';
+import MinimizeIcon from '@mui/icons-material/Minimize';
+import MaximizeIcon from '@mui/icons-material/Maximize';
+import CloseIcon from '@mui/icons-material/Close';
 import { isMobile } from 'react-device-detect';
 
 

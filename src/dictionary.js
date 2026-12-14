@@ -24,53 +24,24 @@ const info = {
   ],
 };
 
-function getDaysInMonth(month, year) {
-  if (typeof year == "undefined") year = 1999; // any non-leap-year works as default
-  var currmon = new Date(year, month),
-    nextmon = new Date(year, month + 1);
-  return Math.floor(
-    (nextmon.getTime() - currmon.getTime()) / (24 * 3600 * 1000)
-  );
-}
+// Elapsed whole years/months since `target`, e.g. "1 yr 8 mos"
 function getDateTimeSince(target) {
-  // target should be a Date object
-  let now = new Date(),
-    yd,
-    md,
-    dd,
-    hd,
-    nd,
-    sd,
-    out = [];
+  const now = new Date();
+  let yd = now.getFullYear() - target.getFullYear();
+  let md = now.getMonth() - target.getMonth();
 
-  yd = now.getFullYear() - target.getFullYear();
-  md = now.getMonth() - target.getMonth();
-  dd = now.getDate() - target.getDate();
-  hd = now.getHours() - target.getHours();
-  nd = now.getMinutes() - target.getMinutes();
-  sd = now.getSeconds() - target.getSeconds();
+  // Not a full month yet if day/time-of-month hasn't been reached
+  const parts = (d) => [d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()];
+  const [n, t] = [parts(now), parts(target)];
+  const k = n.findIndex((v, i) => v !== t[i]);
+  if (k !== -1 && n[k] < t[k]) md--;
 
   if (md < 0) {
     yd--;
     md += 12;
   }
-  if (dd < 0) {
-    md--;
-    dd += getDaysInMonth(now.getMonth() - 1, now.getFullYear());
-  }
-  if (hd < 0) {
-    dd--;
-    hd += 24;
-  }
-  if (nd < 0) {
-    hd--;
-    nd += 60;
-  }
-  if (sd < 0) {
-    nd--;
-    sd += 60;
-  }
 
+  const out = [];
   if (yd > 0) out.push(yd + " yr" + (yd === 1 ? "" : "s"));
   if (md > 0) out.push(md + " mo" + (md === 1 ? "" : "s"));
   return out.join(" ") || "1 mo";
